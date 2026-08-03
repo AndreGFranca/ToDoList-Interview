@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/Itens de Solução/">
+    <File Path="readme.md" />
+  </Folder>
+  <Project Path="docker-compose.dcproj">
+    <Build />
+  </Project>
+  <Project Path="ToDoList.Application/ToDoList.Application.csproj" />
+  <Project Path="ToDoList.Domain/ToDoList.Domain.csproj" />
+  <Project Path="ToDoList.Infrastructure/ToDoList.Infrastructure.csproj" />
+  <Project Path="ToDoList.Worker/ToDoList.Worker.csproj" Id="da425f06-bca1-4802-8de6-e6cf554cbfca" />
+  <Project Path="ToDoList/ToDoList.csproj" />
+</Solution>

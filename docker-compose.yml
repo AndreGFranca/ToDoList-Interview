@@ -1,0 +1,70 @@
+services:
+   sqlserver:
+      image: mcr.microsoft.com/mssql/server:2022-latest
+      environment:
+        ACCEPT_EULA: "Y"
+        MSSQL_SA_PASSWORD: "12345678Aa!"
+        MSSQL_PID: "Developer"
+      ports:
+        - "31433:1433"
+      networks:
+        - ToDoList
+      volumes:
+        - sqlserver_data:/var/opt/mssql
+   rabbitmq:
+      image: rabbitmq:3-management
+      environment:
+        RABBITMQ_DEFAULT_USER: app
+        RABBITMQ_DEFAULT_PASS: "12345678"
+      ports:
+        - "5672:5672"
+        - "15672:15672"
+      networks:
+        - ToDoList
+      volumes:
+        - rabbitmq_data:/var/lib/rabbitmq
+   redis:
+      image: redis:7-alpine
+      ports:
+        - "6379:6379"
+      networks:
+        - ToDoList
+      volumes:
+        - redis_data:/data
+      command: redis-server --appendonly yes
+   todolist:
+      image: ${DOCKER_REGISTRY-}todolist
+      build:
+        context: .
+        dockerfile: ToDoList/Dockerfile
+      volumes:
+        - todo_files:/app/uploads
+      networks:
+        - ToDoList
+      depends_on:
+        - sqlserver
+        - rabbitmq
+        - redis
+
+   todolist.worker:
+      image: ${DOCKER_REGISTRY-}todolistworker
+      build:
+        context: .
+        dockerfile: ToDoList.Worker/Dockerfile
+      volumes:
+        - todo_files:/app/uploads
+      networks:
+        - ToDoList
+      depends_on:
+        - sqlserver
+        - rabbitmq
+
+networks:
+   ToDoList:
+       driver: bridge
+volumes:
+   sqlserver_data:
+   rabbitmq_data:
+   redis_data:
+   todo_files: 
+
