@@ -36,6 +36,10 @@ namespace ToDoList.Infrastructure.Services
 
             return JsonSerializer.Deserialize<T>(value!);
         }
+        public async Task SetNewVersionAsync(string key)
+        {
+            var value = await _database.StringIncrementAsync(key);
+        }
 
         public async Task RemoveAsync(string key)
         {

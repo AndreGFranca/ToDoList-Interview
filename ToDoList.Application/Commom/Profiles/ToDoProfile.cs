@@ -14,7 +14,7 @@ namespace ToDoList.Application.Commom.Profiles
             CreateMap<CreateToDoCommand, ToDo>()
             .ForMember(dest => dest.IsActive, opt => opt.MapFrom(src => true))
             .ForMember(dest => dest.CreatedAt, opt => opt.MapFrom(src => DateTime.Now))
-            .ForMember(dest => dest.IsCompleted, opt => opt.MapFrom(src => src.IsCompleted))
+            .ForMember(dest => dest.Status, opt => opt.MapFrom(src => src.Status))
             .ForMember(dest => dest.PublicId, opt => opt.MapFrom(src => Guid.NewGuid()));
 
             CreateMap<ToDo, ToDoResponse>()

@@ -14,5 +14,6 @@ namespace ToDoList.Application.Commom.Interfaces
         Task<T?> GetAsync<T>(string key);
 
         Task RemoveAsync(string key);
+        Task SetNewVersionAsync(string key);
     }
 }

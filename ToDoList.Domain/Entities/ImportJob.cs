@@ -1,9 +1,11 @@
 ﻿
+using System.ComponentModel.DataAnnotations.Schema;
 using ToDoList.Domain.Commom.Enums;
 using ToDoList.Domain.Commom.Persistence;
 
 namespace ToDoList.Domain.Entities
 {
+    [Table("ImportJob")]
     public class ImportJob : BaseAudit
     {
         public Guid Id { get; set; }

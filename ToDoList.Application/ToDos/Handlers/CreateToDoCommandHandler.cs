@@ -1,41 +1,106 @@
 ﻿using AutoMapper;
+using Dapper;
 using MediatR;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using ToDoList.Application.Commom;
-using ToDoList.Application.Companies.DTOs;
+using Microsoft.Extensions.Logging;
+using StackExchange.Redis;
+using System.Data;
+using ToDoList.Application.Commom.Interfaces;
 using ToDoList.Application.ToDos.Commands;
 using ToDoList.Application.ToDos.DTOs;
 using ToDoList.Domain.Commom;
+using ToDoList.Domain.Commom.Cache;
+using ToDoList.Domain.Commom.Persistence;
 using ToDoList.Domain.Entities;
-using ToDoList.Domain.Interfaces.Repositories;
 
 namespace ToDoList.Application.ToDos.Handlers
 {
-    public class CreateToDoCommandHandler : IRequestHandler<CreateToDoCommand, ToDoDTO>
+    public class CreateToDoCommandHandler : IRequestHandler<CreateToDoCommand, Guid>
     {
-        private readonly IRepository<ToDo> _toDoRepository;
         private readonly IMapper _mapper;
         private readonly ICurrentCompany _currentCompany;
-        public CreateToDoCommandHandler(IMapper mapper, IRepository<ToDo> toDoRepository, ICurrentCompany currentCompany)
+        private readonly IDbConnectionFactory _connectionFactory;
+        private readonly ILogger<CreateToDoCommandHandler> _logger;
+        private IRedisCacheService _redisCacheService;    
+        private const string InsertToDoSql = @"INSERT INTO dbo.ToDo(
+                                            Title,
+                                            Description,  
+                                            PublicId,
+                                            DueDate,
+                                            Status,
+                                            Priority,
+                                            CompanyId,
+                                            IsActive,
+                                            CreatedAt)
+                                        VALUES(
+                                            @Title,
+                                            @Description,  
+                                            @PublicId,
+                                            @DueDate,
+                                            @Status,
+                                            @Priority,
+                                            @CompanyId,
+                                            @IsActive,
+                                            @CreatedAt
+                                        )";
+
+        public CreateToDoCommandHandler(ILogger<CreateToDoCommandHandler> logger, IDbConnectionFactory connectionFactory, IRedisCacheService redisCacheService, IMapper mapper, ICurrentCompany currentCompany)
         {
-            _toDoRepository = toDoRepository;
+            //_toDoRepository = toDoRepository;
+            _logger = logger;
+            _connectionFactory = connectionFactory;
             _mapper = mapper;
             _currentCompany = currentCompany;
+            _redisCacheService = redisCacheService;
 
         }
-        public async Task<ToDoDTO> Handle(CreateToDoCommand request, CancellationToken cancellationToken)
+        public async Task<Guid> Handle(CreateToDoCommand request, CancellationToken cancellationToken)
         {
-            var entity = _mapper.Map<ToDo>(request);
+            if (request?.DueDate.Date <= DateTime.Now)
+            {
+                _logger.LogError("Tarefa já vencida.");
+            }
+            var newPublicId = Guid.NewGuid();
+            using var connection = _connectionFactory.CreateConnection();
+            connection.Open();
 
-            entity.CompanyId= _currentCompany.CompanyId;
+            var parameters = new
+            {
+                Title = request.Title,
+                Description = request.Description,
+                PublicId = newPublicId,
+                DueDate = request.DueDate,
+                Status = request.Status,
+                Priority = request.Priority,
+                CompanyId = _currentCompany.CompanyId,
+                IsActive = 1,
+                CreatedAt = DateTime.UtcNow,
+            };
 
-            var toDo = await _toDoRepository.AddAsync(entity);
+            using (var tran = connection.BeginTransaction(IsolationLevel.ReadCommitted))
+            {
+                try
+                {
+                    var rows = await connection.ExecuteAsync(new CommandDefinition(
+                    InsertToDoSql,
+                    parameters,
+                    tran,
+                    cancellationToken: cancellationToken ));
+                    if (rows == 0)
+                        throw new Exception("Registro não inserido.");
+                    tran.Commit();
+                    await _redisCacheService.SetNewVersionAsync(RedisKeys.CompanyVersion(_currentCompany.CompanyId));
+                }
+                catch(Exception ex) {
+                    _logger.LogError(ex, "Erro ao atualizar a tarefa");
 
-            return _mapper.Map<ToDoDTO>(toDo);
+                    tran.Rollback();
+
+                    throw;
+                }
+            }
+            //var toDo = await _toDoRepository.AddAsync(entity);
+            connection.Close();
+            return newPublicId;
         }
     }
 }

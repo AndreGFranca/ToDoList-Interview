@@ -13,23 +13,26 @@ namespace ToDoList.Infrastructure.Workers
     public class ImportToDosConsumer
     {
         private readonly IFileStorage _fileStorage;
-        private readonly IToDoExcelReader _excelReader;
+        private readonly IExcelReader<ToDo> _excelReader;
         private readonly IToDoBulkRepository _bulkRepository;
         private readonly IRepository<ImportJob> _importRepository;
+        private readonly IExcelReaderStrategy<ToDo> _excelReaderStrategy;
         private readonly ILogger<ImportToDosConsumer> _logger;
 
         public ImportToDosConsumer(
             IFileStorage fileStorage,
-            IToDoExcelReader excelReader,
+            IExcelReader<ToDo> excelReader,
             IToDoBulkRepository bulkRepository,
             IRepository<ImportJob> importRepository,
-            ILogger<ImportToDosConsumer> logger)
+            ILogger<ImportToDosConsumer> logger,
+            IExcelReaderStrategy<ToDo> excelReaderStrategy)
         {
             _fileStorage = fileStorage;
             _excelReader = excelReader;
             _bulkRepository = bulkRepository;
             _importRepository = importRepository;
             _logger = logger;
+            _excelReaderStrategy = excelReaderStrategy;
         }
 
         public async Task ProcessAsync(
@@ -64,9 +67,10 @@ namespace ToDoList.Infrastructure.Workers
                     await _excelReader.ReadAsync(
                         stream,
                         message.CompanyId,
+                        _excelReaderStrategy,
                         cancellationToken);
 
-                if (todos.Count == 0)
+                if (todos.Items.Count == 0)
                 {
                     import.Status = ImportStatus.Completed;
                     import.Processed = 0;
@@ -78,11 +82,11 @@ namespace ToDoList.Infrastructure.Workers
                 }
 
                 await _bulkRepository.BulkInsertAsync(
-                    todos,
+                    todos.Items,
                     cancellationToken);
 
                 import.Status = ImportStatus.Completed;
-                import.Processed = todos.Count;
+                import.Processed = todos.Items.Count;
                 import.CompletedAt = DateTime.UtcNow;
 
                 await _importRepository.UpdateAsync(
@@ -91,7 +95,7 @@ namespace ToDoList.Infrastructure.Workers
                 _logger.LogInformation(
                     "Importação {ImportId} finalizada. {Count} registros.",
                     message.Id,
-                    todos.Count);
+                    todos.Items.Count);
             }
             catch (Exception ex)
             {

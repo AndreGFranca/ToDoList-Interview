@@ -1,10 +1,12 @@
 ﻿using Castle.Core.Internal;
+using DocumentFormat.OpenXml.Vml.Office;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.ComponentModel.DataAnnotations;
 using ToDoList.Application.ToDos.Commands;
 using ToDoList.Application.ToDos.Query;
+using ToDoList.Domain.Commom.Enums;
 using ToDoList.Requests.ToDos;
 
 namespace ToDoList.Controllers
@@ -54,9 +56,9 @@ namespace ToDoList.Controllers
                     PublicId = Guid.Parse(id),
                     Title = request.Title,
                     Description = request.Description,
-                    //InitDate = request.InitDate,
-                    //CompletedDate = request.CompletedDate,
-                    IsCompleted = request.IsCompleted
+                    DueDate = request.DueDate,
+                    Status = request.Status,
+                    Priority = request.Priority
                 };
 
                 var toDoId = await _mediator.Send(command);
@@ -113,9 +115,36 @@ namespace ToDoList.Controllers
             }
         }
 
+        //[HttpPost("import-async")]        
+
+        //public async Task<IActionResult> UploadToDosAsync([FromForm] ImportToDosRequest request)
+        //{
+        //    try
+        //    {
+        //        if (request.File == null || request.File.Length == 0)
+        //            return BadRequest("Arquivo não informado.");
+
+        //        var command = new ImportToDosAsyncCommand
+        //        {
+        //            File = request.File
+        //        };
+
+        //        var result = await _mediator.Send(command);
+
+        //        return Ok(result);
+        //    }
+        //    catch (Exception ex)
+        //    {
+        //        return BadRequest(new
+        //        {
+        //            Message = ex.Message
+        //        });
+        //    }
+        //}
+
         [HttpPost("import")]
 
-        public async Task<IActionResult> UploadToDos([FromForm] ImportToDoRequest request)
+        public async Task<IActionResult> UploadToDos([FromForm] ImportToDosRequest request)
         {
             try
             {
@@ -129,7 +158,7 @@ namespace ToDoList.Controllers
 
                 var result = await _mediator.Send(command);
 
-                return Ok(result);
+                return Ok(new { OK = result.Items.Count, NOK = result.Errors});
             }
             catch (Exception ex)
             {

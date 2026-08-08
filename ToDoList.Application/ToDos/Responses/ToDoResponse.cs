@@ -4,6 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using ToDoList.Application.Companies.DTOs;
+using ToDoList.Domain.Commom.Enums;
 
 namespace ToDoList.Application.ToDos.Responses
 {
@@ -11,7 +12,9 @@ namespace ToDoList.Application.ToDos.Responses
     {
         public string? Title { get; set; }
         public string? Description { get; set; }
-        public bool? IsCompleted { get; set; } = false;
+        public DateTime? DueDate { get; set; }
+        public ToDoStatus? Status { get; set; }
+        public ToDoPriority? Priority { get; set; }
         public Guid? Id { get; set; }
         //public DateTime? InitDate { get; set; }
         //public DateTime? CompletedDate { get; set; }

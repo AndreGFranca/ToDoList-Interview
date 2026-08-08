@@ -1,6 +1,8 @@
 ﻿using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.Configuration;
+using System.ComponentModel.DataAnnotations;
 using System.Data;
+using ToDoList.Domain.Commom.Enums;
 using ToDoList.Domain.Entities;
 using ToDoList.Domain.Interfaces.Repositories;
 
@@ -30,12 +32,18 @@ namespace ToDoList.Infrastructure.Repositories
                 BatchSize = 5000,
                 BulkCopyTimeout = 300
             };
-
-            bulkCopy.ColumnMappings.Add("Title", "Title");
+        //            public DateOnly DueDate { get; set; }
+        //[Required]
+        //public ToDoStatus Status { get; set; }
+        //[Required]
+        //public ToDoPriority Priority { get; set; }
+        bulkCopy.ColumnMappings.Add("Title", "Title");
             bulkCopy.ColumnMappings.Add("Description", "Description");
-            bulkCopy.ColumnMappings.Add("IsCompleted", "IsCompleted");
+            bulkCopy.ColumnMappings.Add("DueDate", "DueDate");
             bulkCopy.ColumnMappings.Add("PublicId", "PublicId");
             bulkCopy.ColumnMappings.Add("CompanyId", "CompanyId");
+            bulkCopy.ColumnMappings.Add("Status", "Status");
+            bulkCopy.ColumnMappings.Add("Priority", "Priority");
             bulkCopy.ColumnMappings.Add("CreatedAt", "CreatedAt");
             bulkCopy.ColumnMappings.Add("IsActive", "IsActive");
 
@@ -43,9 +51,11 @@ namespace ToDoList.Infrastructure.Repositories
 
             table.Columns.Add("Title", typeof(string));
             table.Columns.Add("Description", typeof(string));
-            table.Columns.Add("IsCompleted", typeof(bool));
+            table.Columns.Add("DueDate", typeof(bool));
             table.Columns.Add("PublicId", typeof(Guid));
             table.Columns.Add("CompanyId", typeof(int));
+            table.Columns.Add("Status", typeof(byte));
+            table.Columns.Add("Priority", typeof(byte));
             table.Columns.Add("CreatedAt", typeof(DateTime));
             table.Columns.Add("IsActive", typeof(bool));
 
@@ -54,9 +64,11 @@ namespace ToDoList.Infrastructure.Repositories
                 table.Rows.Add(
                     todo.Title ?? (object)DBNull.Value,
                     todo.Description,
-                    todo.IsCompleted,
+                    todo.DueDate,
                     todo.PublicId,
                     todo.CompanyId,
+                    todo.Status,
+                    todo.Priority,
                     todo.CreatedAt,
                     todo.IsActive);
             }

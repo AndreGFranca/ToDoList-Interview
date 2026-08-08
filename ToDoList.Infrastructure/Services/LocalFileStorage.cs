@@ -38,7 +38,7 @@ namespace ToDoList.Infrastructure.Services
                 output,
                 cancellationToken);
 
-            return path;
+            return fullPath;
         }
 
         public Task<Stream> OpenReadAsync(

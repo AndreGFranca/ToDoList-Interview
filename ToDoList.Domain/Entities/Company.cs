@@ -1,8 +1,10 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 using ToDoList.Domain.Commom.Persistence;
 
 namespace ToDoList.Domain.Entities
 {
+    [Table("Company")]
     public class Company : BaseAudit
     {
         [Key]

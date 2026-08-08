@@ -1,6 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using ToDoList.Application.Commom.Interfaces;
 using ToDoList.Domain.Entities;
+using ToDoList.Infrastructure.Casts;
 
 namespace ToDoList.Infrastructure.Persistence
 {
@@ -16,9 +17,9 @@ namespace ToDoList.Infrastructure.Persistence
         {
             base.OnModelCreating(modelBuilder);
 
-            modelBuilder.Entity<ToDo>()
-                .HasIndex(x => x.PublicId)
-                .IsUnique();
+            //modelBuilder.Entity<ToDo>()
+            //    .HasIndex(x => x.PublicId)
+            //    .IsUnique();
 
             modelBuilder.Entity<Company>()
                 .HasMany(x => x.ApiKeys)
@@ -33,9 +34,14 @@ namespace ToDoList.Infrastructure.Persistence
                 .HasForeignKey(x => x.CompanyId)
                 .OnDelete(DeleteBehavior.Cascade);
 
-            modelBuilder.Entity<ApiKey>()
-                .HasIndex(x => x.KeyHash)
-                .IsUnique();
+            //modelBuilder.Entity<ToDo>(entity =>
+            //{
+            //    entity.Property(e => e.DueDate)
+            //        .HasConversion(new DateOnlyConverter());
+            //});
+            //modelBuilder.Entity<ApiKey>()
+            //    .HasIndex(x => x.KeyHash)
+            //    .IsUnique();
 
         }
     }

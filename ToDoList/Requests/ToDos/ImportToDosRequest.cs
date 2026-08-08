@@ -1,6 +1,6 @@
 ﻿namespace ToDoList.Requests.ToDos
 {
-    public class ImportToDoRequest
+    public class ImportToDosRequest
     {
         public IFormFile File { get; set; } = null!;
     }

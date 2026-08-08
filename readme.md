@@ -7,6 +7,7 @@ Tecnologias
 ASP.NET Core Web API
 CQRS + MediatR para separação entre comandos e consultas
 Entity Framework Core para acesso aos dados
+DAPPER para leitura e manipulação dos dados
 SQL Server como banco de dados
 SqlBulkCopy para inserções de grandes volumes de dados
 RabbitMQ para processamento assíncrono das importações
@@ -18,7 +19,7 @@ A aplicação utiliza uma arquitetura em camadas, separando responsabilidades en
 API — exposição dos endpoints HTTP
 Application — regras de aplicação, CQRS, Commands, Queries e Handlers
 Domain — entidades e regras de domínio
-Infrastructure — persistência, RabbitMQ, Redis, armazenamento de arquivos e integrações
+Infrastructure — persistência, RabbitMQ, Redis, armazenamento de arquivos, integrações e scripts SQL
 Worker — processamento assíncrono das importações em massa
 
 Como executar
@@ -32,6 +33,8 @@ No Visual Studio:
 Selecione docker-compose como projeto de inicialização.
 Execute a aplicação (F5 ou Ctrl + F5).
 O Docker Compose iniciará automaticamente os containers necessários.
+Após a inicialização deverá executar no banco de dados criado 'ToDoList' os scripts dentro da pasat Infrastructure/Persistence/Scripts, na ordem ascendente.
+
 Autenticação
 
 Para utilizar os endpoints de ToDo, primeiro é necessário criar uma Company através do endpoint de criação de empresa.

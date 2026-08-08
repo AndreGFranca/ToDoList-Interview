@@ -1,12 +1,14 @@
-﻿using ToDoList.Domain.Entities;
+﻿
+using ToDoList.Application.Commom.Excel;
 
 namespace ToDoList.Application.Commom.Interfaces
 {
-    public interface IToDoExcelReader
+    public interface IExcelReader<T>
     {
-        Task<List<ToDo>> ReadAsync(
+        Task<ExcelImportResult<T>> ReadAsync(
             Stream stream,
             int companyId,
+            IExcelReaderStrategy<T> strategy,
             CancellationToken cancellationToken
         );
     }

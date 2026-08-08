@@ -25,18 +25,12 @@ namespace ToDoList
             var builder = WebApplication.CreateBuilder(args);
 
             // Add services to the container.
-
+            builder.Services.AddInfrastructure(builder.Configuration);
             builder.Services.AddControllers();
             // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.AddSwaggerGen();
 
-            var connectionString = builder.Configuration.GetConnectionString("api-db");
-
-            builder.Services.AddDbContext<IApplicationDbContext, ApplicationDbContext>(options =>
-            {
-                options.UseSqlServer(connectionString);
-            });
             builder.Services.AddAutoMapper(options => { }, AppDomain.CurrentDomain.GetAssemblies());
             builder.Services.AddMediatR(
             cfg => cfg.RegisterServicesFromAssembly(
@@ -44,19 +38,6 @@ namespace ToDoList
                 )
             );
             
-            var redisConnection =
-                builder.Configuration["Redis:ConnectionString"]
-                ?? throw new InvalidOperationException(
-                    "Redis connection string não configurada.");
-            builder.Services.Configure<RabbitMqSettings>(
-                builder.Configuration.GetSection("RabbitMQ")
-            );
-            builder.Services.AddSingleton<IRabbitMqConnection, RabbitMqConnection>();
-
-            //builder.Services.AddSingleton<IConnectionMultiplexer>(
-            //    ConnectionMultiplexer.Connect(redisConnection));
-
-            builder.Services.AddScoped(typeof(IRepository<>), typeof(Repository<>));
             builder.Services
                     .AddAuthentication("ApiKey")
                     .AddScheme<AuthenticationSchemeOptions, ApiKeyAuthenticationHandler>(
@@ -64,14 +45,8 @@ namespace ToDoList
                         options => { }
                     );
 
-            builder.Services.AddScoped<IMessageBus, RabbitMQMessageSender>();
             builder.Services.AddAuthorization();
-            builder.Services.AddHttpContextAccessor();
-            //builder.Services.AddScoped<IRedisCacheService, RedisCacheService>();
-            builder.Services.AddScoped<IFileStorage, LocalFileStorage>();
-
-            builder.Services.AddScoped<IApiKeyService, ApiKeyService>();
-            builder.Services.AddScoped<ICurrentCompany, CurrentCompany>();
+            //builder.Services.AddHttpContextAccessor();
             builder.Services.AddSwaggerGen(c =>
             {
                 c.SwaggerDoc("v1", new OpenApiInfo { Title = "ToDo API", Version = "v1" });

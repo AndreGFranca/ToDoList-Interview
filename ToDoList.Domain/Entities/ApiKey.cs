@@ -4,6 +4,7 @@ using ToDoList.Domain.Commom.Persistence;
 
 namespace ToDoList.Domain.Entities
 {
+    [Table("ApiKey")]
     public class ApiKey : BaseAudit
     {
         [Key]
