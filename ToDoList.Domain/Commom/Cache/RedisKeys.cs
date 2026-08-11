@@ -8,6 +8,10 @@
         public static string Todo(int company, Guid publicId, long version)
             => $"{version}:todo:{company}:{publicId}";
 
+        public static string ApiKey(string apiKey, long version)
+            => $"{version}:{apiKey}";
+        public static string ApiKey(string apiKey)
+            => $"{apiKey}";
         public static string CompanyVersion(int company)
             => $"version:{company}";
 

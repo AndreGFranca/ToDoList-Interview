@@ -18,10 +18,12 @@ namespace ToDoList.Controllers
     public class ToDoListController : ControllerBase
     {
         private readonly IMediator _mediator;
+        private readonly ILogger<ToDoListController> _logger;
 
-        public ToDoListController(IMediator mediator)
+        public ToDoListController(IMediator mediator, ILogger<ToDoListController> logger)
         {
             _mediator = mediator;
+            _logger = logger;
         }
         [HttpPost]
         public async Task<IActionResult> CreateToDo(CreateToDoCommand command)
@@ -232,6 +234,8 @@ namespace ToDoList.Controllers
             ToDoMetrics.TestDuration.Record(
                 stopwatch.Elapsed.TotalMilliseconds);
 
+            _logger.LogInformation("Teste de log!");
+
             return Ok(new
             {
                 Message = "Métrica enviada",
@@ -251,5 +255,6 @@ namespace ToDoList.Controllers
         public static readonly Histogram<double> TestDuration =
             Meter.CreateHistogram<double>(
                 "todolist_test_duration_ms");
+
     }
 }

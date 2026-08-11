@@ -5,7 +5,7 @@ using OpenTelemetry.Logs;
 using OpenTelemetry.Metrics;
 using OpenTelemetry.Resources;
 using OpenTelemetry.Trace;
-using Serilog;
+//using Serilog;
 using StackExchange.Redis;
 using System.Reflection;
 using ToDoList.Application.Auth;
@@ -92,8 +92,8 @@ namespace ToDoList
 
                 logging.AddOtlpExporter();
             });
-            builder.Host.UseSerilog((context, configuration) =>
-                configuration.ReadFrom.Configuration(context.Configuration));
+            //builder.Host.UseSerilog((context, configuration) =>
+            //    configuration.ReadFrom.Configuration(context.Configuration));
 
             var otelEndpoint = Environment.GetEnvironmentVariable("OTEL_EXPORTER_OTLP_ENDPOINT") ?? "http://localhost:4317";
             builder.Services
@@ -106,7 +106,7 @@ namespace ToDoList
                     metrics
                         //.AddMeter("ToDoList.Api")
                         .AddAspNetCoreInstrumentation()
-                        .AddHttpClientInstrumentation()
+                        .AddHttpClientInstrumentation()                        
                         .AddRuntimeInstrumentation()
                         .AddOtlpExporter(otlpOptions =>
                         {// Lê diretamente da variável de ambiente configurada no Dockervar
@@ -122,12 +122,23 @@ namespace ToDoList
                         .AddAspNetCoreInstrumentation()
                         .AddHttpClientInstrumentation()
                         .AddSqlClientInstrumentation()
+                        .AddRedisInstrumentation()
                         .AddOtlpExporter(otlpOptions =>
                         {// Lê diretamente da variável de ambiente configurada no Dockervar
                             otlpOptions.Endpoint = new Uri("http://otel-collector:4318/v1/traces");
                             otlpOptions.Protocol = OpenTelemetry.Exporter.OtlpExportProtocol.HttpProtobuf;
                         });
-                });
+                }).WithLogging( logging =>
+                {
+                    logging
+                        .AddOtlpExporter(otlpOptions =>
+                        {// Lê diretamente da variável de ambiente configurada no Dockervar
+                            otlpOptions.Endpoint = new Uri("http://otel-collector:4318/v1/logs");
+                            otlpOptions.Protocol = OpenTelemetry.Exporter.OtlpExportProtocol.HttpProtobuf;
+                        });
+                }
+                    
+                );
             //    var serviceName = "minha-aplicacao-net6";
             //builder.Services.AddOpenTelemetryMetrics(options 
             //    => options.SetResourceBuilder(ResourceBuilder.CreateDefault().AddService(serviceName)).

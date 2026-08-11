@@ -58,6 +58,7 @@ namespace ToDoList.Application.ToDos.Handlers
             if (request?.DueDate.Date <= DateTime.Now)
             {
                 _logger.LogError("Tarefa já vencida.");
+                throw new Exception("Tarefa já vencida.");
             }
             var newPublicId = Guid.NewGuid();
             using var connection = _connectionFactory.CreateConnection();
