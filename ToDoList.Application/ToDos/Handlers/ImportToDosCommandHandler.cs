@@ -116,6 +116,7 @@ namespace ToDoList.Application.ToDos.Handlers
                     }
                     tran.Commit();
                     await _redisCacheService.SetNewVersionAsync(RedisKeys.CompanyVersion(_currentCompany.CompanyId));
+                    _logger.LogInformation("importação das Tarefas da empresa {CompanyId} concluidas!", _currentCompany.CompanyId);
                 }
                 catch (Exception ex)
                 {

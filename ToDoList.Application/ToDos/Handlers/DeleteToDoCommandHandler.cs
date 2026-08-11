@@ -60,6 +60,7 @@ namespace ToDoList.Application.ToDos.Handlers
                     if (rows == 0)
                         throw new Exception("Registro não encontrado.");
                     tran.Commit();
+                    _logger.LogInformation("Tarefa deletada {PublicId}", request.PublicId);
                     await _redisCacheService.SetNewVersionAsync(RedisKeys.CompanyVersion(_currentCompany.CompanyId));
                 }
                 catch (Exception ex)

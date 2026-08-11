@@ -83,6 +83,7 @@ public class GetToDoQueryHandler
         var cache = await _redisCacheService.GetAsync<IEnumerable<ToDoResponse>>(RedisKeys.TodoList(_currentCompany.CompanyId, hash, version));
         if (cache != null)
         {
+            _logger.LogInformation("Retornando {counnt} Tarefas", cache.Count());
             return cache;
         }
         var sql = new StringBuilder(BaseSql);
@@ -126,7 +127,7 @@ public class GetToDoQueryHandler
                     cancellationToken: cancellationToken));
 
             await _redisCacheService.SetAsync<IEnumerable<ToDoResponse>>(RedisKeys.TodoList(_currentCompany.CompanyId, hash, version), result, expiration: ttl);
-
+            _logger.LogInformation("Retornando {counnt} Tarefas", result.Count());
             return result;
         }
         catch (Exception ex)

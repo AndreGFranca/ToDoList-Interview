@@ -4,6 +4,7 @@ using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.ComponentModel.DataAnnotations;
+using System.Diagnostics.Metrics;
 using ToDoList.Application.ToDos.Commands;
 using ToDoList.Application.ToDos.Query;
 using ToDoList.Domain.Commom.Enums;
@@ -213,5 +214,42 @@ namespace ToDoList.Controllers
                 });
             }
         }
+        [AllowAnonymous]
+        [HttpGet("test-prome")]
+        public IActionResult Test()
+        {
+            var stopwatch = System.Diagnostics.Stopwatch.StartNew();
+
+            ToDoMetrics.TestRequests.Add(
+                1,
+                new KeyValuePair<string, object?>("endpoint", "metrics-test"));
+
+            // Simula algum processamento
+            Thread.Sleep(100);
+
+            stopwatch.Stop();
+
+            ToDoMetrics.TestDuration.Record(
+                stopwatch.Elapsed.TotalMilliseconds);
+
+            return Ok(new
+            {
+                Message = "Métrica enviada",
+                DurationMs = stopwatch.Elapsed.TotalMilliseconds
+            });
+        }
+    }
+    public static class ToDoMetrics
+    {
+        public static readonly Meter Meter =
+            new("ToDoList.Api", "1.0.0");
+
+        public static readonly Counter<long> TestRequests =
+            Meter.CreateCounter<long>(
+                "todolist_test_requests_total");
+
+        public static readonly Histogram<double> TestDuration =
+            Meter.CreateHistogram<double>(
+                "todolist_test_duration_ms");
     }
 }

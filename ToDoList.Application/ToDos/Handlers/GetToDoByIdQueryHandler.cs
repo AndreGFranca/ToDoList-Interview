@@ -51,6 +51,7 @@ namespace ToDoList.Application.ToDos.Handlers
             var cache = await _redisCacheService.GetAsync<ToDoResponse>(RedisKeys.Todo(_currentCompany.CompanyId, request.PublicId, version));
             if (cache != null)
             {
+                _logger.LogInformation("consulta da Tarefa {PublicId}", cache.Id);
                 return cache;
             }
             using var connection = _connectionFactory.CreateConnection();
@@ -71,6 +72,7 @@ namespace ToDoList.Application.ToDos.Handlers
                     throw new Exception("Registro não encontrado.");
                 var result = _mapper.Map<ToDoResponse>(toDo);
                 await _redisCacheService.SetAsync<ToDoResponse>(RedisKeys.Todo(_currentCompany.CompanyId, request.PublicId, version), result, expiration: ttl);
+                _logger.LogInformation("consulta da Tarefa {PublicId}", result.Id);
                 return result;
             }
             catch (Exception ex)

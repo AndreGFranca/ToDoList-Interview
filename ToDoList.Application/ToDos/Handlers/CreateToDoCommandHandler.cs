@@ -100,6 +100,7 @@ namespace ToDoList.Application.ToDos.Handlers
             }
             //var toDo = await _toDoRepository.AddAsync(entity);
             connection.Close();
+            _logger.LogInformation("Nova Tarefa Criada {newPublicId}", newPublicId);
             return newPublicId;
         }
     }

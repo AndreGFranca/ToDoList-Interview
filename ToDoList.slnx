@@ -2,6 +2,12 @@
   <Folder Name="/Itens de Solução/">
     <File Path="readme.md" />
   </Folder>
+  <Folder Name="/Observability/">
+    <File Path="loki-config.yml" />
+    <File Path="otel-collector-config.yml" />
+    <File Path="prometheus.yml" />
+    <File Path="tempo-config.yml" />
+  </Folder>
   <Project Path="docker-compose.dcproj">
     <Build />
   </Project>

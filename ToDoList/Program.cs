@@ -1,6 +1,11 @@
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi.Models;
+using OpenTelemetry.Logs;
+using OpenTelemetry.Metrics;
+using OpenTelemetry.Resources;
+using OpenTelemetry.Trace;
+using Serilog;
 using StackExchange.Redis;
 using System.Reflection;
 using ToDoList.Application.Auth;
@@ -37,7 +42,7 @@ namespace ToDoList
                     typeof(CreateCompanyHandler).Assembly
                 )
             );
-            
+
             builder.Services
                     .AddAuthentication("ApiKey")
                     .AddScheme<AuthenticationSchemeOptions, ApiKeyAuthenticationHandler>(
@@ -75,6 +80,63 @@ namespace ToDoList
                     }
                 });
             });
+
+            builder.Logging.AddOpenTelemetry(logging =>
+            {
+                logging.IncludeFormattedMessage = true;
+                logging.IncludeScopes = true;
+
+                logging.SetResourceBuilder(
+                    ResourceBuilder.CreateDefault()
+                        .AddService("todolist"));
+
+                logging.AddOtlpExporter();
+            });
+            builder.Host.UseSerilog((context, configuration) =>
+                configuration.ReadFrom.Configuration(context.Configuration));
+
+            var otelEndpoint = Environment.GetEnvironmentVariable("OTEL_EXPORTER_OTLP_ENDPOINT") ?? "http://localhost:4317";
+            builder.Services
+                .AddOpenTelemetry()
+                .ConfigureResource(resource =>
+                    resource.AddService("todolist"))
+
+                .WithMetrics(metrics =>
+                {
+                    metrics
+                        //.AddMeter("ToDoList.Api")
+                        .AddAspNetCoreInstrumentation()
+                        .AddHttpClientInstrumentation()
+                        .AddRuntimeInstrumentation()
+                        .AddOtlpExporter(otlpOptions =>
+                        {// Lê diretamente da variável de ambiente configurada no Dockervar
+                            otlpOptions.Endpoint = new Uri("http://otel-collector:4318/v1/metrics");
+                            otlpOptions.Protocol = OpenTelemetry.Exporter.OtlpExportProtocol.HttpProtobuf;
+                            //otlpOptions.Endpoint = new Uri("http://otel-collector:4318/v1/metrics");
+                            //otlpOptions.Protocol = OpenTelemetry.Exporter.OtlpExportProtocol.HttpProtobuf;
+                        });
+                })
+                .WithTracing(tracing =>
+                {
+                    tracing
+                        .AddAspNetCoreInstrumentation()
+                        .AddHttpClientInstrumentation()
+                        .AddSqlClientInstrumentation()
+                        .AddOtlpExporter(otlpOptions =>
+                        {// Lê diretamente da variável de ambiente configurada no Dockervar
+                            otlpOptions.Endpoint = new Uri("http://otel-collector:4318/v1/traces");
+                            otlpOptions.Protocol = OpenTelemetry.Exporter.OtlpExportProtocol.HttpProtobuf;
+                        });
+                });
+            //    var serviceName = "minha-aplicacao-net6";
+            //builder.Services.AddOpenTelemetryMetrics(options 
+            //    => options.SetResourceBuilder(ResourceBuilder.CreateDefault().AddService(serviceName)).
+            //    AddAspNetCoreInstrumentation() // Coleta requisições HTTP (latência, status code)
+            //                                   .AddRuntimeInstrumentation()    // Coleta CPU, Memória, Threads e GC do .NET 6
+            //                                   .AddOtlpExporter(otlpOptions =>{// Lê diretamente da variável de ambiente configurada no Dockervar
+            //                                                                   otelEndpoint = Environment.GetEnvironmentVariable("OTEL_EXPORTER_OTLP_ENDPOINT") ?? "http://localhost:4317";
+            //                                                                   otlpOptions.Endpoint = new Uri(otelEndpoint);
+            //                                   }));
             var app = builder.Build();
 
             // Configure the HTTP request pipeline.
